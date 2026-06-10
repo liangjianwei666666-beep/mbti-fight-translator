@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBTI 吵架翻译官 — 基于荣格八维</title>
+<style>
+  :root {
+    --bg: #0f0f12;
+    --card: #1a1a22;
+    --card2: #22222d;
+    --text: #e8e6e3;
+    --text2: #a9a7a4;
+    --accent: #c4a574;
+    --accent2: #8b7355;
+    --fi: #e87d7d;
+    --fe: #f0a870;
+    --ti: #7db8e8;
+    --te: #6db89e;
+    --ni: #b87de8;
+    --ne: #e8c87d;
+    --si: #7de8a8;
+    --se: #e87dc4;
+    --border: #2a2a35;
+    --danger: #e05555;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 32px 0 20px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #e8c87d, #e87d7d, #b87de8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header .sub {
+    font-size: 14px;
+    color: var(--text2);
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 18px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+  }
+  .card-title .icon { font-size: 18px; }
+
+  /* Type selector */
+  .type-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .type-group {
+    flex: 1;
+    min-width: 180px;
+  }
+  .type-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .type-group select {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23a9a7a4' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+  .vs {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text2);
+    padding-top: 20px;
+  }
+
+  /* Textarea */
+  textarea {
+    width: 100%;
+    min-height: 140px;
+    padding: 14px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    line-height: 1.8;
+    resize: vertical;
+    transition: border-color 0.2s;
+  }
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  textarea::placeholder {
+    color: #555;
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #c4a574, #a08060);
+    color: #111;
+    flex: 1;
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(196, 165, 116, 0.3);
+  }
+  .btn-example {
+    background: var(--card2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    padding: 12px 16px;
+  }
+  .btn-example:hover {
+    border-color: var(--accent2);
+    color: var(--text);
+  }
+
+  /* Result */
+  .result {
+    display: none;
+  }
+  .result.show {
+    display: block;
+  }
+
+  .analysis-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 16px;
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .block-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .block-icon {
+    font-size: 24px;
+  }
+  .block-title {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .block-badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* Function tags */
+  .func-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 2px 4px;
+    letter-spacing: 0.3px;
+  }
+  .func-fi { background: rgba(232,125,125,0.15); color: var(--fi); }
+  .func-fe { background: rgba(240,168,112,0.15); color: var(--fe); }
+  .func-ti { background: rgba(125,184,232,0.15); color: var(--ti); }
+  .func-te { background: rgba(109,184,158,0.15); color: var(--te); }
+  .func-ni { background: rgba(184,125,232,0.15); color: var(--ni); }
+  .func-ne { background: rgba(232,200,125,0.15); color: var(--ne); }
+  .func-si { background: rgba(125,232,168,0.15); color: var(--si); }
+  .func-se { background: rgba(232,125,196,0.15); color: var(--se); }
+
+  .translate-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  @media (max-width: 500px) {
+    .translate-section { grid-template-columns: 1fr; }
+  }
+  .translate-box {
+    background: var(--card2);
+    border-radius: 10px;
+    padding: 16px;
+    border-left: 3px solid var(--accent);
+  }
+  .translate-box.label-a { border-left-color: var(--fi); }
+  .translate-box.label-b { border-left-color: var(--ti); }
+  .translate-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    color: var(--text2);
+  }
+  .translate-content {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .translate-content .highlight {
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .insight-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 0;
+  }
+  .insight-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #111;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .key-insight {
+    background: linear-gradient(135deg, rgba(196,165,116,0.1), rgba(196,165,116,0.05));
+    border: 1px solid rgba(196,165,116,0.2);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin: 16px 0;
+    font-size: 15px;
+    line-height: 1.9;
+  }
+  .key-insight .arrow {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .stack-viz {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stack-col {
+    text-align: center;
+    min-width: 100px;
+  }
+  .stack-col .name {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .stack-col .func-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stack-col .func-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    padding: 3px 0;
+  }
+  .stack-col .func-pos {
+    width: 22px;
+    text-align: center;
+    font-size: 10px;
+    color: var(--text2);
+  }
+
+  /* Loading */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 40px;
+    color: var(--text2);
+  }
+  .loading.show {
+    display: block;
+  }
+  .loading-dots {
+    display: inline-flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .loading-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: bounce 1.4s ease infinite;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: #444;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>MBTI 吵架翻译官</h1>
+    <div class="sub">基于荣格八维认知功能 · 深度心理学翻译</div>
+  </div>
+
+  <!-- Input Card -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon">⚡</span> 输入你们的吵架信息
+    </div>
+
+    <div class="type-row">
+      <div class="type-group">
+        <label>👤 你的 MBTI 类型</label>
+        <select id="typeSelf">
+          <option value="">—— 选择类型 ——</option>
+        </select>
+      </div>
+      <div class="vs">✕</div>
+      <div class="type-group">
+        <label>👤 对方的 MBTI 类型</label>
+        <select id="typeOther">
+          <option value="">—— 选择类型 ——</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top: 16px;">
+      <label style="font-size:13px;color:var(--text2);display:block;margin-bottom:6px;font-weight:500;">
+        💬 吵架内容（复制你们的对话，或描述吵架场景）
+      </label>
+      <textarea id="fightText" placeholder="例如：
+她发了一大段小作文，我只回了三个字"知道了"，她就更生气了……
+或者粘贴你们的聊天记录：
+——"你为什么永远不懂我在想什么？"
+——"那你倒是说出来啊，你不说我怎么知道？""></textarea>
+    </div>
+
+    <div class="btn-row" style="margin-top: 16px;">
+      <button class="btn btn-primary" onclick="translateFight()">🔍 深度翻译</button>
+      <button class="btn btn-example" onclick="loadExample(1)">示例：INFJ ✕ ESTJ</button>
+      <button class="btn btn-example" onclick="loadExample(2)">示例：INFP ✕ INTJ</button>
+      <button class="btn btn-example" onclick="loadExample(3)">示例：ENTP ✕ ISFJ</button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div id="loading" class="loading">
+    <div class="loading-dots"><span></span><span></span><span></span></div>
+    <div>正在用荣格八维深度分析你们的冲突……</div>
+  </div>
+
+  <!-- Result -->
+  <div id="result" class="result"></div>
+
+  <div class="footer">
+    基于荣格《心理类型》· 八维认知功能理论 · 不替代专业心理咨询
+  </div>
+</div>
+
+<script>
+// ================ 荣格八维数据库 ================
+
+const FUNC_NAMES = {
+  'Fi': '内倾情感', 'Fe': '外倾情感',
+  'Ti': '内倾思维', 'Te': '外倾思维',
+  'Ni': '内倾直觉', 'Ne': '外倾直觉',
+  'Si': '内倾感觉', 'Se': '外倾感觉'
+};
+
+const FUNC_CSS = {
+  'Fi': 'func-fi', 'Fe': 'func-fe',
+  'Ti': 'func-ti', 'Te': 'func-te',
+  'Ni': 'func-ni', 'Ne': 'func-ne',
+  'Si': 'func-si', 'Se': 'func-se'
+};
+
+// 每种功能在交流中的核心需求与盲点
+const FUNC_COMM = {
+  'Fi': {
+    name: '内倾情感',
+    need: '被看见真实的内心感受，被承认"你的感觉是重要的"',
+    blind: '很难用外部标准衡量自己说的话是否"有效"，你需要的是被理解而非被解决',
+    speakAs: '我在表达我的感受，这不是一个问题需要被解决，这是一个状态需要被看见',
+    misheardAs: '你在无理取闹 / 你太情绪化了 / 你说这些有什么用',
+    underStress: '变得过度自我批判，觉得"是不是我真的有问题"'
+  },
+  'Fe': {
+    name: '外倾情感',
+    need: '确认关系没有被破坏，确认对方的情绪状态，维护情感连接',
+    blind: '可能为了"不伤感情"而回避真正需要讨论的问题，对方以为你不在意',
+    speakAs: '我在维护我们的关系，我问你"怎么了"是因为我在乎，不是想控制你',
+    misheardAs: '你在道德绑架 / 你太在意别人眼光了 / 你虚伪',
+    underStress: '过度讨好，压抑自己的真实感受来维持表面和谐'
+  },
+  'Ti': {
+    name: '内倾思维',
+    need: '被承认逻辑的严谨性，需要对方理解"我在分析问题，不是在否定你"',
+    blind: '在情绪对话中习惯性开启"分析模式"，对方会以为你冷漠、没人情味',
+    speakAs: '我在认真思考你说的话，沉默不是在拒绝，是在消化。我回得少不等于不在乎',
+    misheardAs: '你根本不在乎我的感受 / 你在冷暴力 / 你居高临下',
+    underStress: '变得过度逻辑化，用"理性"防御一切情绪对话，拒绝承认自己也有感受'
+  },
+  'Te': {
+    name: '外倾思维',
+    need: '看到事情被推进、问题被解决，需要明确的行动计划而非无限的情绪讨论',
+    blind: '"解决问题"的本能会被对方理解为"你在否定我的情绪"',
+    speakAs: '我在帮你想办法，不是觉得你的感受不重要。我说"你可以试试这样做"是在乎你',
+    misheardAs: '你觉得我很弱 / 你不想听我说话 / 你总是打断我的感受',
+    underStress: '变得控制欲极强，认为"只要把问题解决了，情绪自然就没了"'
+  },
+  'Ni': {
+    name: '内倾直觉',
+    need: '被理解"我看到的东西"，需要信任——我看到的模式不是凭空想象',
+    blind: '表达的抽象性让对方觉得"你在故弄玄虚""你到底想说什么"',
+    speakAs: '我在说一个我看到的深层模式，不是针对你这个人。我需要你相信我的直觉',
+    misheardAs: '你在凭空猜测 / 你把问题搞复杂了 / 你根本不看事实',
+    underStress: '陷入过度解读，把每个细节都看成"有深意"，越想越偏'
+  },
+  'Ne': {
+    name: '外倾直觉',
+    need: '探索可能性的自由，需要对方和我一起"想"，而不是直接给答案',
+    blind: '跳跃的思维被对方理解为"你根本不认真""你在逃避问题"',
+    speakAs: '我在头脑风暴可能的解释，不是在给结论。我需要你和我一起探索，不是打断我',
+    misheardAs: '你在瞎扯 / 你永远抓不住重点 / 你根本没在听我说话',
+    underStress: '思绪爆炸，一个问题联想到一百个可能，越来越焦虑'
+  },
+  'Si': {
+    name: '内倾感觉',
+    need: '尊重过去的经验和已经建立的规则，需要可预测性和安全感',
+    blind: '引用过去的经验会让对方觉得"你在翻旧账""你永远活在过去"',
+    speakAs: '我提到过去是因为过去能保护我们不再犯同样的错。我不是在指责你',
+    misheardAs: '你永远放不下 / 你总是在翻旧账 / 你不相信人会改变',
+    underStress: '固执地重复过去的模式，拒绝任何新的尝试'
+  },
+  'Se': {
+    name: '外倾感觉',
+    need: '活在当下的自由，需要对方和我一起"做点什么"，而不是一直说',
+    blind: '当下的反应可能不够深思熟虑，对方觉得"你太冲动""你不过脑子"',
+    speakAs: '我在回应当下这一刻，这不是全部的判断。我需要你看到我正在努力回应你',
+    misheardAs: '你太冲动了 / 你没有在认真思考 / 你就是图自己痛快',
+    underStress: '冲动行事，用行动（争吵、摔门、消失）替代言语表达'
+  }
+};
+
+// 16种人格的荣格八维功能栈（主导·辅助·第三·劣势）
+const TYPE_STACKS = {
+  'INTJ': { dom: 'Ni', aux: 'Te', ter: 'Fi', inf: 'Se', alias: '建筑师·策略家' },
+  'INTP': { dom: 'Ti', aux: 'Ne', ter: 'Si', inf: 'Fe', alias: '逻辑学家·思想者' },
+  'ENTJ': { dom: 'Te', aux: 'Ni', ter: 'Se', inf: 'Fi', alias: '指挥官·统帅' },
+  'ENTP': { dom: 'Ne', aux: 'Ti', ter: 'Fe', inf: 'Si', alias: '辩论家·发明家' },
+  'INFJ': { dom: 'Ni', aux: 'Fe', ter: 'Ti', inf: 'Se', alias: '提倡者·咨询师' },
+  'INFP': { dom: 'Fi', aux: 'Ne', ter: 'Si', inf: 'Te', alias: '调停者·理想主义者' },
+  'ENFJ': { dom: 'Fe', aux: 'Ni', ter: 'Se', inf: 'Ti', alias: '主人公·教育家' },
+  'ENFP': { dom: 'Ne', aux: 'Fi', ter: 'Te', inf: 'Si', alias: '竞选者·追梦人' },
+  'ISTJ': { dom: 'Si', aux: 'Te', ter: 'Fi', inf: 'Ne', alias: '物流师·守护者' },
+  'ISFJ': { dom: 'Si', aux: 'Fe', ter: 'Ti', inf: 'Ne', alias: '守卫者·保护者' },
+  'ESTJ': { dom: 'Te', aux: 'Si', ter: 'Ne', inf: 'Fi', alias: '总经理·执行者' },
+  'ESFJ': { dom: 'Fe', aux: 'Si', ter: 'Ne', inf: 'Ti', alias: '执政官·照顾者' },
+  'ISTP': { dom: 'Ti', aux: 'Se', ter: 'Ni', inf: 'Fe', alias: '鉴赏家·工匠' },
+  'ISFP': { dom: 'Fi', aux: 'Se', ter: 'Ni', inf: 'Te', alias: '探险家·艺术家' },
+  'ESTP': { dom: 'Se', aux: 'Ti', ter: 'Fe', inf: 'Ni', alias: '企业家·行动派' },
+  'ESFP': { dom: 'Se', aux: 'Fi', ter: 'Te', inf: 'Ni', alias: '表演者·乐天派' }
+};
+
+// 功能冲突模板 — 当主导功能A 撞上 劣势/盲点功能B
+const CLASH_TEMPLATES = {
+  'Fi_vs_Te': {
+    title: '「情感表达」vs「效率解决」',
+    dynamic: 'Fi方在表达内心的感受状态，这是他们认知世界的核心方式——"我的感受就是真实的"。但Te方天然会把这些感受当作"需要被解决的任务"，于是立刻进入方案模式。',
+    aToB: '当你告诉我你的感受时，我不是不想听——我是太想"帮到你"了，所以直接跳到了解决方案。我以为帮你解决问题就是爱你的方式。',
+    bToA: '当我描述我的感受时，我不是在提交一份"待解决问题清单"。我是在邀请你走进我的内心世界，和我一起待在这个感受里。解决方案可以晚点再说。',
+    bridge: 'Te方学会先说"我听到了"再说"我们可以试试"；Fi方学会在表达感受后加一句"我不需要你现在就解决它，我只是想让你知道"。'
+  },
+  'Fe_vs_Ti': {
+    title: '「关系维护」vs「逻辑精准」',
+    dynamic: 'Fe方在关系中高度关注情感连接和氛围，会把Ti方的沉默/分析解读为"你在拒绝连接"。Ti方高度关注逻辑的精确性，会把Fe方的情绪表达当作"不够理性"而试图纠正。',
+    aToB: '我一直在关注你的情绪状态，问你"怎么了"是因为我感受到氛围变了。我不是在控制你，我是在维护我们的连接。',
+    bToA: '我的沉默不是冷暴力。我是在认真处理你刚才说的话。我需要时间让信息在系统里跑一遍。我不说话的时候，恰恰是我最认真的时候。',
+    bridge: 'Fe方学会给Ti方留出"信息处理时间"（可以约定"你想好了随时告诉我"）；Ti方学会在沉默前先说一句"我在想，不是不理你"。'
+  },
+  'Ti_vs_Fe': {
+    title: '「逻辑分析」vs「情感连接」',
+    dynamic: 'Ti方用逻辑框架理解世界，当面对情绪化的表达时，第一反应是"分析这个情绪的合理性"。这在Fe方看来就是——"你在用逻辑否定我的感受"。',
+    aToB: '我分析你说话的逻辑不是不尊重你，正好相反——是因为你重要到值得我花脑力去分析。我对不在乎的人根本懒得想。',
+    bToA: '我不需要你分析我的情绪"合不合理"。情绪没有合不合理，它就是存在。我需要你承认它的存在，不是评判它的合理性。',
+    bridge: 'Ti方学会说"你说得有道理"（哪怕还没有完全理解）；Fe方学会明确说"我需要的不分析，是共情，就一句话"。'
+  },
+  'Te_vs_Fi': {
+    title: '「问题解决」vs「自我认同」',
+    dynamic: 'Te方用外部标准和效率衡量一切对话，把Fi方的感受看作"需要改进的环节"。Fi方最核心的需求恰恰是被认可"你这样就很好"。',
+    aToB: '我提建议是因为我觉得你能做得更好——这是我对你最高的认可。只有对你，我才会花时间想"怎么帮你优化"。',
+    bToA: '我不需要优化。我需要你告诉我"你现在这样就很好"。你的建议我听到了，但不是现在——现在我只想被看见。',
+    bridge: 'Te方学习说"我理解这对你很重要"（不一定要理解为什么）；Fi方学习提前告知"我今天只需要倾听，不需要解决方案"。'
+  },
+  'Ni_vs_Ne': {
+    title: '「深度洞察」vs「可能性探索」',
+    dynamic: 'Ni方追求"最终的答案"，收缩可能性以找到那个最真的洞察。Ne方追求"所有的可能"，发散思考以穷尽一切解释。这种本质上的方向差异让双方都感到不被理解。',
+    aToB: '我在试图告诉你"我看到了本质"，不是在否定你的发散。但我需要你先认可我看到的那个点，然后我们再一起探索。',
+    bToA: '我不是在否定你的洞察。我是想告诉你"事情还有别的可能"。你看到的可能只是其中一种解释。我们一起看全貌。',
+    bridge: 'Ni方先说"我看到的可能是其中一种可能，让我们先确认它"；Ne方先说"你说的让我想到了一种可能性，同时我也想到了另外几种"。'
+  },
+  'Si_vs_Ne': {
+    title: '「经验锚定」vs「未来可能」',
+    dynamic: 'Si方依赖过去的经验和已建立的结构来理解当下，Ne方依赖未来的可能性和新的连接来理解当下。当Si方说"以前也是这样的"，Ne方听到的是"你在扼杀新的可能"。',
+    aToB: '我提到过去不是想限制你，是想保护我们。过去的数据是我们拥有的最可靠的信息。',
+    bToA: '过去的数据只是其中一种数据。如果世界每次都在变，过去的数据能告诉你未来吗？我需要空间去探索现在正在发生的新事情。',
+    bridge: 'Si方说"过去的经验提醒我们注意X，同时我愿意看看现在是否有新的可能"；Ne方说"我看到了新的可能，也想听听过去的经验给我们什么提示"。'
+  },
+  'Se_vs_Ni': {
+    title: '「当下行动」vs「深层意义」',
+    dynamic: 'Se方活在当下，用行动和感官体验回应世界。Ni方活在未来的图景中，用直觉和洞察回应世界。Se方的即时反应被Ni方理解为"肤浅"，Ni方的抽象分析被Se方理解为"你想太多了"。',
+    aToB: '我不是不过脑子，我是在用当下的真实感受回应你。这就是我最真实的样子。',
+    bToA: '我不是"想太多"，这些细节对我来说真的在指向某种模式。我不是在编故事，我是在拼图。',
+    bridge: 'Se方说"我们先处理当下这一刻，明天的事明天再想"；Ni方说"我感觉这些事之间有某种联系，给我一点时间理清楚"。'
+  },
+  'Te_vs_Ti': {
+    title: '「效率执行」vs「精准理解」',
+    dynamic: 'Te方关注"怎么做最有效"，Ti方关注"为什么是这样"。Te方会觉得Ti方"想太多不行动"，Ti方会觉得Te方"不搞清楚就乱动"。',
+    aToB: '我建议直接行动不是因为我没想清楚，是因为我已经在脑子里评估了各种方案。我选择最快的那个。',
+    bToA: '我需要先搞清楚原理再行动。你想直接干可以，但让我先想明白——不然我会觉得每一步都踩在不确定上。',
+    bridge: 'Te方说"我们先走一步看看，边走边调整"；Ti方说"给我30分钟理清逻辑，然后我全力配合执行"。'
+  },
+  'Fe_vs_Fi': {
+    title: '「群体和谐」vs「个人真实」',
+    dynamic: 'Fe方在冲突中优先保护关系氛围，可能会压抑自己的真实感受来"不让事态升级"。Fi方恰恰相反——必须表达自己真实的感受，哪怕会让氛围变尴尬。',
+    aToB: '我不说不是因为我不在乎，是因为我觉得说出来会让情况更糟。我在保护我们。',
+    bToA: '我需要说出来。压抑只会让事情在内心腐烂。我的坦诚不是为了伤害你，是为了让我们之间没有暗礁。',
+    bridge: 'Fe方学习说"我也有感受，但现在不是表达它的最好时机"；Fi方学习说"我接下来要说的是我的真实感受，不代表我在攻击你"。'
+  },
+  'Ni_vs_Si': {
+    title: '「未来图景」vs「过去经验」',
+    dynamic: 'Ni方看到的是"将来会怎样"，Si方依赖的是"过去是怎样"。Ni方觉得Si方被过去限制，Si方觉得Ni方忽视经验教训。',
+    aToB: '我看到的图景不是凭空想象的。是很多碎片在我脑子里自动拼起来的。我需要你信任这个过程。',
+    bToA: '我不是不相信你，我是需要看到它和已知的信息对得上。过去的经验不是枷锁，是地图。',
+    bridge: 'Ni方说"根据我看到的方向，我们可以尝试X，同时参考过去的经验来规避风险"；Si方说"过去提醒我们注意点A和B，在这个框架内我支持探索新方向"。'
+  },
+  'Ne_vs_Se': {
+    title: '「可能性」vs「当下」',
+    dynamic: 'Ne方关注"还可以是什么"，Se方关注"现在就是什么"。Ne方的发散被Se方理解为"你不在场"，Se方的行动导向被Ne方理解为"你不好好想"。',
+    aToB: '我想到各种可能不是因为我心不在焉，是因为我太在乎这件事了所以要把所有角度都看过。',
+    bToA: '我用行动回应不是因为我没想，是因为对我来说做点什么比一直想更有意义。行动本身就是我的思考方式。',
+    bridge: 'Ne方说"我脑袋里有好几个想法，等我理清我们就行动"；Se方说"好，我先做一步，你有新想法随时加入"。'
+  },
+  'Fi_vs_Fe': {
+    title: '「我真实的感受」vs「我们的关系」',
+    dynamic: 'Fi方把个人真实感受放在首位，Fe方把关系和谐放在首位。当冲突发生时，Fi方必须表达，Fe方必须维护——这两种本能恰好相撞。',
+    aToB: '我不表达真实感受，我会在内心窒息。我必须说出来。这不是挑衅，是自救。',
+    bToA: '我试图缓和氛围不是虚伪。我太害怕我们的关系会破裂。你的坦诚让我焦虑，因为我怕我接不住。',
+    bridge: 'Fi方说"我要说的话可能会让你不舒服，但它来自我的真实，不代表我想伤害你"；Fe方说"我听到了，给我一点时间消化，我们的关系不会因为坦诚而破裂"。'
+  },
+  'Ni_vs_Te': {
+    title: '「深层意义」vs「效率执行」',
+    dynamic: 'Ni方关注事物背后的深层模式和意义，表达往往抽象、有重量。Te方关注"这件事怎么解决、有什么行动计划"。Ni方的深度被Te方解读为"你在把事情搞复杂"，Te方的效率导向被Ni方解读为"你根本不在乎这件事的深层意义"。',
+    aToB: '我不是在把事情搞复杂。我需要你花一点时间进入我看到的那个层面——它不是虚无缥缈的想象，是我对这件事最真实的认知。',
+    bToA: '我快速给方案不是因为你说的不重要。恰恰相反——因为重要，我才想尽快找到行动路径。我需要你理解，对"效率"的追求本身就是我对你的在乎。',
+    bridge: 'Ni方说"让我用3分钟讲完我看到的全貌，然后我们一起定方案"；Te方说"好，我先听完，不打断。听完后我们一起讨论接下来怎么做。"'
+  },
+  'Fe_vs_Te': {
+    title: '「情感连接」vs「问题解决」',
+    dynamic: 'Fe方在对话中优先维护情感连接，需要确认"我们的关系还好吗"。Te方在对话中优先推进问题解决，需要看到"我们接下来该做什么"。Fe方觉得Te方在逃避情感，Te方觉得Fe方在拖延行动。',
+    aToB: '我问你感受、关注氛围，是因为我在维持我们的连接。这不等于"不说正事"——对Fe来说，确认连接完好就是最重要的正事。',
+    bToA: '我不是不在乎你的感受。我迅速跳到解决方案是因为我觉得"把问题解决了，你就不用难过了"。我的行动力就是我在乎你的方式。',
+    bridge: 'Fe方说"我现在需要先确认我们之间的连接是好的，然后我们再谈解决方案"；Te方说"我理解这对你很重要，我们一步步来——先听你说，再一起计划"。'
+  },
+  'Fi_vs_Ti': {
+    title: '「内心真实」vs「逻辑自洽」',
+    dynamic: 'Fi方用"这对不对得起我的内心"衡量一切，Ti方用"这合不合理"衡量一切。当Fi方表达强烈的个人感受时，Ti方本能地开始分析"这个感受的前提成不成立"——这在Fi方看来就是彻头彻尾的否定。',
+    aToB: '我不是让你评判我的感受合不合理。我就是告诉你我的感受是什么。它不需要通过逻辑检验，它就是一个存在的事实。',
+    bToA: '我在分析不是因为我不尊重你的感受。是因为你对我来说太重要了，我忍不住要搞清楚它从哪来、意味着什么。这是我的"在乎方式"。',
+    bridge: 'Fi方说"我接下来10秒只说感受，不需要逻辑——说完了你再分析"；Ti方说"我先听着，不想对不对，等你说完我再和你一起理清楚"。'
+  },
+  'Ne_vs_Si': {
+    title: '「新的可能」vs「已知的经验」',
+    dynamic: 'Ne方把变化和新的可能视为兴奋的来源，Si方把稳定和可预测视为安全的基础。Ne方的"试试看"会被Si方解读为"不负责任"，Si方的"以前试过不行"会被Ne方解读为"你在扼杀我"。',
+    aToB: '我提出新方案不是因为我"不靠谱"或"想一出是一出"。是因为我真的看到了这次情况不同，值得再试一次。',
+    bToA: '我提到过去失败的经验不是想否定你。是因为我害怕你再次受伤。我是在用我的方式保护我们。',
+    bridge: 'Ne方说"这次和上次不一样的点是X和Y，我们试一小步看看"；Si方说"好，我们先试一步，同时设定一个检查点——如果到某个阶段效果不好，我们就停下来调整。"'
+  },
+  'Si_vs_Se': {
+    title: '「经验参考」vs「当下即兴」',
+    dynamic: 'Si方习惯用过去的参考系理解当下，Se方习惯直接回应此刻的真实。Si方的"以前也这样"被Se方理解为"你不活在当下"，Se方的即时反应被Si方理解为"你根本不想"。',
+    aToB: '我提到过去是我认知事物的方式。就像你需要"当下"来获取信息，我需要"过去"来获得安全感。',
+    bToA: '我是真的在回应当下这一刻，不是不过脑子。我看到你、听到你，然后回应你——这就是我最大程度的在乎。',
+    bridge: 'Si方说"我注意到这跟上次有点像，同时我也在看这次有什么不同"；Se方说"我先说当下我的真实反应，同时尊重你从过去得到的提醒。"'
+  }
+};
+
+// 识别主导冲突（多层级+智能匹配）
+function identifyClash(stackA, stackB, text) {
+  const combos = [];
+  const oppMap = { 'Fi':'Fe', 'Fe':'Fi', 'Ti':'Te', 'Te':'Ti', 'Ni':'Ne', 'Ne':'Ni', 'Si':'Se', 'Se':'Si' };
+
+  const addIf = (key) => { if (CLASH_TEMPLATES[key] && !combos.includes(key)) combos.push(key); };
+
+  // L1: 主导/辅助 vs 主导/辅助（高序位功能——双方都在用最强功能）
+  //  这对冲突最能解释"双方都在努力，但频道不同"
+  addIf(stackA.dom + '_vs_' + stackB.dom);
+  addIf(stackA.dom + '_vs_' + stackB.aux);
+  addIf(stackA.aux + '_vs_' + stackB.dom);
+  addIf(stackA.aux + '_vs_' + stackB.aux);
+
+  // L2: 主导 vs 对方劣势（一个人的最强 vs 另一个人的最弱——深层不安全感）
+  addIf(stackA.dom + '_vs_' + stackB.inf);
+  addIf(stackB.dom + '_vs_' + stackA.inf);
+
+  // L3: 跨轴搜索——涉感情/思维/直觉/感觉的跨类型冲突
+  for (const key of Object.keys(CLASH_TEMPLATES)) {
+    const fA = [stackA.dom, stackA.aux, stackA.ter, stackA.inf];
+    const fB = [stackB.dom, stackB.aux, stackB.ter, stackB.inf];
+    if (
+      (fA.includes(key.split('_vs_')[0]) && fB.includes(key.split('_vs_')[1])) ||
+      (fA.includes(key.split('_vs_')[1]) && fB.includes(key.split('_vs_')[0]))
+    ) {
+      if (!combos.includes(key)) combos.push(key);
+    }
+  }
+
+  // L4: 绝对兜底
+  if (combos.length === 0) combos.push('Fi_vs_Te');
+
+  // 智能选择：根据吵架文本选择最匹配的冲突模板
+  if (combos.length > 1 && text) {
+    const lower = text.toLowerCase();
+    const hasEmotion = /难过|委屈|伤心|生气|愤怒|失望|崩溃|累|哭|烦|痛|孤独|焦虑|害怕|感受|感觉|在乎|关心/i.test(text);
+    const hasLogic = /因为|所以|但是|数据|证据|逻辑|分析|原因|合理|应该/i.test(text);
+    const hasPattern = /永远|总是|每次|从没|一直|重复|模式/i.test(text);
+
+    // 按相关性打分
+    const scored = combos.map(key => {
+      let score = 0;
+      const template = CLASH_TEMPLATES[key];
+      if (!template) return { key, score: -1 };
+      const titleLower = template.title.toLowerCase();
+      if (hasEmotion && /情感|感受|情绪|关系|和谐|真实/i.test(titleLower)) score += 3;
+      if (hasLogic && /逻辑|思维|效率|解决|分析|方案/i.test(titleLower)) score += 3;
+      if (hasPattern && /未来|过去|经验|可能|模式|洞察/i.test(titleLower)) score += 2;
+      return { key, score };
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+    if (scored[0].score > 0) return CLASH_TEMPLATES[scored[0].key];
+  }
+
+  return CLASH_TEMPLATES[combos[0]] || CLASH_TEMPLATES['Fi_vs_Te'];
+}
+
+// ================ 吵架文本分析引擎 ================
+
+function analyzeFightText(text, stackA, stackB) {
+  const lower = text.toLowerCase();
+
+  const patterns = {
+    longMsg: text.length > 200,
+    shortMsg: text.length < 50,
+    emotionalWords: /难过|委屈|伤心|生气|愤怒|失望|崩溃|累|哭|烦|痛|孤独|焦虑|害怕/i.test(text),
+    logicalWords: /因为|所以|但是|然而|首先|其次|数据|证据|逻辑|分析|原因|结果/i.test(text),
+    accusatory: /你永远|你总是|你从不|你为什么|你怎么|你就不能|你又/i.test(text),
+    defensive: /我没有|不是的|你听我说|你误会了|我真的|我只是/i.test(text),
+    withdrawing: /算了|不说了|随便|无所谓|行吧|好吧/i.test(text),
+    pleading: /能不能|可不可以|请|求你|我只需要|我只是想/i.test(text),
+    questionHeavy: (text.match(/[？?]/g) || []).length > 2,
+  };
+
+  return patterns;
+}
+
+// ================ 生成深度翻译 ================
+
+function generateTranslation(typeA, typeB, text, stackA, stackB) {
+  const clash = identifyClash(stackA, stackB, text);
+  const patterns = analyzeFightText(text, stackA, stackB);
+
+  // 获取次要冲突（如果有）
+  let secondaryClash = null;
+  const allKeys = Object.keys(CLASH_TEMPLATES);
+  const fA = [stackA.dom, stackA.aux, stackA.ter, stackA.inf];
+  const fB = [stackB.dom, stackB.aux, stackB.ter, stackB.inf];
+  for (const key of allKeys) {
+    if (CLASH_TEMPLATES[key] === clash) continue;
+    const parts = key.split('_vs_');
+    if (
+      (fA.includes(parts[0]) && fB.includes(parts[1])) ||
+      (fA.includes(parts[1]) && fB.includes(parts[0]))
+    ) {
+      secondaryClash = CLASH_TEMPLATES[key];
+      break;
+    }
+  }
+
+  // Determine which person is expressing which function
+  const domA = stackA.dom;
+  const domB = stackB.dom;
+  const auxA = stackA.aux;
+  const auxB = stackB.aux;
+  const infA = stackA.inf;
+  const infB = stackB.inf;
+
+  // Generate specific insights based on text patterns
+  const textInsights = [];
+  if (patterns.longMsg && patterns.emotionalWords) {
+    textInsights.push('检测到长篇情绪表达 → 这通常是' + FUNC_NAMES[domA] + '型人的沟通方式：用大量文字承载情感重量，期待对方同样用情感回应');
+  }
+  if (patterns.shortMsg && patterns.longMsg) {
+    textInsights.push('对话存在长度严重不对等 → 一方在输出情绪，另一方可能在用最短路径"结束对话"');
+  }
+  if (patterns.accusatory) {
+    textInsights.push('检测到指责性语言（"你总是""你从不"）→ 这是劣势功能被激活的典型信号——当一个人感到核心需求长期不被满足时会这样说话');
+  }
+  if (patterns.defensive) {
+    textInsights.push('检测到防御性回应 → 在被误解时，' + FUNC_NAMES[domB] + '型人倾向于先澄清自己而非先共情对方');
+  }
+  if (patterns.withdrawing) {
+    textInsights.push('检测到退缩信号（"算了""不说了"）→ 这通常意味着情绪已经超出承载阈值，再继续对话会触发心理防御机制');
+  }
+  if (patterns.questionHeavy) {
+    textInsights.push('检测到大量反问 → 反问是受伤的' + FUNC_NAMES[domA] + '的典型语言：用问题包装指责，同时隐藏自己的脆弱');
+  }
+
+  // Generate the complete translation
+  const result = {
+    typeA, typeB,
+    stackA, stackB,
+    clash,
+    secondaryClash,
+    textInsights,
+    nameA: TYPE_STACKS[typeA].alias,
+    nameB: TYPE_STACKS[typeB].alias
+  };
+
+  return result;
+}
+
+// ================ 渲染结果 ================
+
+function renderResult(data) {
+  const { typeA, typeB, stackA, stackB, clash, secondaryClash, textInsights, nameA, nameB } = data;
+
+  let html = '';
+
+  // Block 1: Cognitive Profile
+  html += `
+  <div class="analysis-block">
+    <div class="block-header">
+      <span class="block-icon">🧬</span>
+      <span class="block-title">认知功能画像</span>
+    </div>
+    <div class="stack-viz">
+      <div class="stack-col">
+        <div class="name">${typeA} · ${nameA}</div>
+        <div class="func-row">
+          <div class="func-item"><span class="func-pos">主导</span><span class="func-tag ${FUNC_CSS[stackA.dom]}">${stackA.dom} ${FUNC_NAMES[stackA.dom]}</span></div>
+          <div class="func-item"><span class="func-pos">辅助</span><span class="func-tag ${FUNC_CSS[stackA.aux]}">${stackA.aux} ${FUNC_NAMES[stackA.aux]}</span></div>
+          <div class="func-item"><span class="func-pos">第三</span><span class="func-tag ${FUNC_CSS[stackA.ter]}">${stackA.ter} ${FUNC_NAMES[stackA.ter]}</span></div>
+          <div class="func-item"><span class="func-pos">劣势</span><span class="func-tag ${FUNC_CSS[stackA.inf]}">${stackA.inf} ${FUNC_NAMES[stackA.inf]}</span></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;font-size:20px;font-weight:700;color:var(--text2);">⚡</div>
+      <div class="stack-col">
+        <div class="name">${typeB} · ${nameB}</div>
+        <div class="func-row">
+          <div class="func-item"><span class="func-pos">主导</span><span class="func-tag ${FUNC_CSS[stackB.dom]}">${stackB.dom} ${FUNC_NAMES[stackB.dom]}</span></div>
+          <div class="func-item"><span class="func-pos">辅助</span><span class="func-tag ${FUNC_CSS[stackB.aux]}">${stackB.aux} ${FUNC_NAMES[stackB.aux]}</span></div>
+          <div class="func-item"><span class="func-pos">第三</span><span class="func-tag ${FUNC_CSS[stackB.ter]}">${stackB.ter} ${FUNC_NAMES[stackB.ter]}</span></div>
+          <div class="func-item"><span class="func-pos">劣势</span><span class="func-tag ${FUNC_CSS[stackB.inf]}">${stackB.inf} ${FUNC_NAMES[stackB.inf]}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  // Block 2: Translation
+  html += `
+  <div class="analysis-block">
+    <div class="block-header">
+      <span class="block-icon">🔄</span>
+      <span class="block-title">核心翻译</span>
+      <span class="block-badge" style="background:rgba(196,165,116,0.15);color:var(--accent);">${clash.title}</span>
+    </div>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:16px;line-height:1.8;">${clash.dynamic}</p>
+    <div class="translate-section">
+      <div class="translate-box label-a">
+        <div class="translate-label">${typeA} 真正想说的是</div>
+        <div class="translate-content">${clash.aToB}</div>
+      </div>
+      <div class="translate-box label-b">
+        <div class="translate-label">${typeB} 真正想说的是</div>
+        <div class="translate-content">${clash.bToA}</div>
+      </div>
+    </div>
+  </div>`;
+
+  // Block 2.5: Secondary Clash (if available)
+  if (secondaryClash) {
+    html += `
+    <div class="analysis-block" style="border-color:rgba(196,165,116,0.2);">
+      <div class="block-header">
+        <span class="block-icon">🔬</span>
+        <span class="block-title">次级冲突层</span>
+        <span class="block-badge" style="background:rgba(196,165,116,0.08);color:var(--text2);">${secondaryClash.title}</span>
+      </div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.8;">${secondaryClash.dynamic}</p>
+      <div style="font-size:13px;color:var(--text2);line-height:1.8;padding:10px;background:var(--card2);border-radius:8px;">
+        <strong>💡 这层在说：</strong>${secondaryClash.bridge}
+      </div>
+    </div>`;
+  }
+
+  // Block 3: Text-Specific Analysis (if any)
+  if (textInsights.length > 0) {
+    html += `
+    <div class="analysis-block">
+      <div class="block-header">
+        <span class="block-icon">🔍</span>
+        <span class="block-title">文本分析发现</span>
+      </div>`;
+    textInsights.forEach((insight, i) => {
+      html += `<div class="insight-row">
+        <div class="insight-num">${i+1}</div>
+        <div style="font-size:14px;line-height:1.8;">${insight}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  // Block 4: Root Cause
+  html += `
+  <div class="analysis-block">
+    <div class="block-header">
+      <span class="block-icon">💥</span>
+      <span class="block-title">冲突根源：功能位差</span>
+    </div>
+    <div style="font-size:14px;line-height:1.9;color:var(--text2);">
+      <p><strong>${typeA}</strong> 的主导功能是 <span class="func-tag ${FUNC_CSS[stackA.dom]}">${stackA.dom} ${FUNC_NAMES[stackA.dom]}</span>——这是TA认识世界和表达自我的第一语言。<br>
+      <strong>${typeB}</strong> 的劣势功能恰好是 <span class="func-tag ${FUNC_CSS[stackB.inf]}">${stackB.inf} ${FUNC_NAMES[stackB.inf]}</span>——这是TA最不擅长处理的信息类型。</p>
+      <p style="margin-top:12px;">当 ${typeA} 用自己最擅长的"第一语言"说话时，${typeB} 恰好用自己最不擅长的"外语"在接收。这不是谁对谁错——这是<span style="color:var(--accent);font-weight:600;">认知翻译层的缺失</span>。</p>
+    </div>
+    <div class="key-insight">
+      <span class="arrow">🔑 一句话：</span>你们吵的不是同一件事。<br>
+      <strong>${typeA}</strong> 在吵 <span style="color:var(--accent);">${FUNC_NAMES[stackA.dom]}层面</span>的问题——“${FUNC_COMM[stackA.dom].need}”。<br>
+      <strong>${typeB}</strong> 在吵 <span style="color:var(--accent);">${FUNC_NAMES[stackB.dom]}层面</span>的问题——“${FUNC_COMM[stackB.dom].need}”。<br><br>
+      这两个需求之间没有共同的"翻译层"。你们都在用自己最熟悉的语言说话，却期待对方用完全不同的语言回应。
+    </div>
+  </div>`;
+
+  // Block 5: Bridge
+  html += `
+  <div class="analysis-block">
+    <div class="block-header">
+      <span class="block-icon">🌉</span>
+      <span class="block-title">和解密钥</span>
+    </div>
+    <div style="font-size:14px;line-height:1.9;">
+      <p style="margin-bottom:12px;color:var(--text2);">${clash.bridge}</p>
+    </div>
+    <div class="key-insight">
+      <strong>${typeA} 需要练习：</strong>理解 ${typeB} 的 <span class="func-tag ${FUNC_CSS[stackB.dom]}">${stackB.dom}</span> 不是"不在乎"——是他们表达在乎的方式和你的 <span class="func-tag ${FUNC_CSS[stackA.dom]}">${stackA.dom}</span> 不同。你渴望 <span style="color:var(--accent);">${FUNC_COMM[stackA.dom].need.split('，')[0]}</span>，而他们表达在乎的方式是 <span style="color:var(--accent);">${FUNC_COMM[stackB.dom].need.split('，')[0]}</span>。这不是不爱，是翻译出错。<br><br>
+      <strong>${typeB} 需要练习：</strong>当 ${typeA} 在表达 <span class="func-tag ${FUNC_CSS[stackA.dom]}">${stackA.dom}</span> 时，暂时放下你的 <span class="func-tag ${FUNC_CSS[stackB.dom]}">${stackB.dom}</span> 本能。不是永远放下，是暂时——就这几分钟，尝试进入TA的频道。先翻译"TA在说什么"，再决定"我该怎么回应"。
+    </div>
+  </div>`;
+
+  return html;
+}
+
+// ================ 主函数 ================
+
+function translateFight() {
+  const typeA = document.getElementById('typeSelf').value;
+  const typeB = document.getElementById('typeOther').value;
+  const text = document.getElementById('fightText').value.trim();
+
+  if (!typeA || !typeB) {
+    alert('请选择双方的 MBTI 类型');
+    return;
+  }
+
+  const stackA = TYPE_STACKS[typeA];
+  const stackB = TYPE_STACKS[typeB];
+
+  // Show loading
+  const loading = document.getElementById('loading');
+  const result = document.getElementById('result');
+  loading.classList.add('show');
+  result.classList.remove('show');
+  result.innerHTML = '';
+
+  // Simulate analysis time
+  setTimeout(() => {
+    const data = generateTranslation(typeA, typeB, text, stackA, stackB);
+    const html = renderResult(data);
+    loading.classList.remove('show');
+    result.innerHTML = html;
+    result.classList.add('show');
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 800);
+}
+
+// ================ 示例加载 ================
+
+function loadExample(n) {
+  const examples = {
+    1: {
+      self: 'INFJ', other: 'ESTJ',
+      text: '我发了一大段小作文给他，说了我为什么难过——从上周的约会到今天的聊天，每一个让我觉得"他没有在听"的瞬间。他过了20分钟才回复我，只有三个字："知道了"。我整个人都炸了。他觉得我在无理取闹，我觉得他根本不在乎我的感受。'
+    },
+    2: {
+      self: 'INFP', other: 'INTJ',
+      text: '我跟他说"我最近感觉很不好，做什么都没有意义"，他立刻开始分析："你最近睡眠不足、工作量太大、需要调整作息和优先级。"我不是要解决方案！我只是想让他抱抱我然后说"我在这里"。他说我太情绪化，我觉得他像一台机器。'
+    },
+    3: {
+      self: 'ENTP', other: 'ISFJ',
+      text: '我说"我们试试这个新方案吧"，她说"上次试过类似的，效果不好"。我说"这次不一样"，她说"每次你都这么说"。我开始列举各种可能性和变体，她叹了口气说"你能不能靠谱一次"。我感觉被浇了一盆冷水——我不是不靠谱，我是在探索更好的做法。'
+    }
+  };
+
+  const ex = examples[n];
+  if (!ex) return;
+
+  document.getElementById('typeSelf').value = ex.self;
+  document.getElementById('typeOther').value = ex.other;
+  document.getElementById('fightText').value = ex.text;
+}
+
+// ================ 初始化 ================
+
+function init() {
+  const types = Object.keys(TYPE_STACKS).sort();
+  const selSelf = document.getElementById('typeSelf');
+  const selOther = document.getElementById('typeOther');
+
+  types.forEach(t => {
+    const label = t + ' · ' + TYPE_STACKS[t].alias;
+    selSelf.innerHTML += `<option value="${t}">${label}</option>`;
+    selOther.innerHTML += `<option value="${t}">${label}</option>`;
+  });
+}
+
+init();
+</script>
+</body>
+</html>
